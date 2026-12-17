@@ -32,8 +32,9 @@ export class AbstractPage {
         
         await this.page.goto( url, { waitUntil: "load", timeout: timeout ?? 30000 } );
 
+        // Ant Design shows a dropdown only after its animationend event, so animations are short, not off
         await this.page.addStyleTag( {
-            content: `* { transition: none !important; animation: none !important; }`,
+            content: `* { transition: none !important; animation-duration: 1ms !important; }`,
         } );
     }
 
