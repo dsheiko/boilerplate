@@ -14,14 +14,14 @@ for f in "$@"; do
   cp "$f" "$backup/$f" || exit 3
 done
 
-bash -c "$cmd" || { echo "== FAILS with the change"; exit 1; }
+bash -o pipefail -c "$cmd" || { echo "== FAILS with the change"; exit 1; }
 
 trap 'restore "$@"' EXIT
 trap 'exit 130' INT TERM
 for f in "$@"; do git show "HEAD:./$f" > "$f"; done
 sleep "${SETTLE:-0}" # let the dev server recompile
 
-if bash -c "$cmd"; then
+if bash -o pipefail -c "$cmd"; then
   echo "== PASSES without the change, the test proves nothing"
   exit 2
 fi
