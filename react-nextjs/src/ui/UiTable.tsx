@@ -87,6 +87,18 @@ const UiTable = <RecordType extends AnyObject = AnyObject>(
         setPagination( prev => ({ ...prev, total: data?.total }) );
     }, [ data?.total ] );
 
+    // the last row of the last page is gone, go to the page that is the last one now
+    useEffect( () => {
+        const lastPage = Math.max( 1, Math.ceil( ( data?.total ?? Infinity ) / pagination.pageSize ) );
+        if ( pagination.current <= lastPage ) {
+            return;
+        }
+        const qs = new URLSearchParams( getQuery );
+        qs.set( "current", String( lastPage ) );
+        setPagination( prev => ({ ...prev, current: lastPage }) );
+        setGetQuery( `?${ qs }` );
+    }, [ data?.total, pagination, getQuery ] );
+
     return <>
         { error ? <Alert
             message="Error"

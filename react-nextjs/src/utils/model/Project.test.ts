@@ -12,13 +12,13 @@ const findAllSql = async ( sortField: string ): Promise<string> => {
   return queries.find( sql => sql.startsWith( "SELECT *" ) ) ?? "";
 };
 
-test( "DEMO-2055 keeps a crafted sortField out of the SQL", async () => {
+test( "DEMO-14 keeps a crafted sortField out of the SQL", async () => {
   const sql = await findAllSql( "id` ASC, (SELECT SLEEP(5)) -- " );
 
   expect( sql ).not.toContain( "SLEEP" );
 } );
 
-test( "DEMO-2055 shows the newest projects first when sortField is not a column", async () => {
+test( "DEMO-14 shows the newest projects first when sortField is not a column", async () => {
   const sql = await findAllSql( "budget" );
 
   expect( sql ).toContain( "ORDER by `id` DESC" );

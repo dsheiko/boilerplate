@@ -15,9 +15,9 @@ Write the smallest test that fails without the change and passes with it.
    - a function, a query, validation: unit test
    - navigation, server and client together, several components: Playwright
 5. Look for a spec and a page object to extend before creating new ones.
-6. Prove the tests with `fail-pass.sh`, one at a time. Revert only the part that
-   does the work, so the page still has the elements the test clicks. Read the
-   error of the failing run. It has to be the new assertion, not a click that
-   timed out.
+6. Prove the tests with `fail-pass.sh`, one at a time. It runs the test on a fast
+   and on a slow API, with and without the change. Revert only the part that does
+   the work, so the page still has the elements the test clicks. Read both errors.
+   They have to be the new assertion, not a click that timed out.
 7. Report every requirement of the task with the test that covers it and the
    error without the change, or with "not covered".
