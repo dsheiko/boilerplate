@@ -12,6 +12,8 @@ export default class ProjectModel extends AbstractModel {
 
   table = "project";
 
+  columns = [ "id", "name", "env", "createdAt" ];
+
   async add( { name, env }: { name: string, env: string } ) {
     return await this.query( `REPLACE INTO \`${ this.table }\` `
       + ` (\`name\`, \`env\`, \`createdAt\`) VALUES (?, ?, NOW())`, [ name, env ] );
