@@ -12,6 +12,7 @@ Write the smallest test that fails without the change and passes with it.
    - a function, a query, validation: unit test
    - navigation, server and client together, several components: Playwright
 3. Look for a spec and a page object to extend before creating new ones.
-4. Prove each test with `fail-pass.sh`. Read the error of the failing run.
-   It has to be the new assertion, not a timeout or a missing element.
+4. Prove each test with `fail-pass.sh`. Revert only the part that does the work,
+   so the page still has the elements the test clicks. Read the error of the
+   failing run. It has to be the new assertion, not a click that timed out.
 5. Report the error without the change, and any behavior left untested.
