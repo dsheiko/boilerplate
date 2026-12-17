@@ -29,7 +29,9 @@ const ProjectTable = () => {
         {
             title: "Environment",
             dataIndex: "env",
-            sorter: true
+            sorter: true,
+            filters: [ "test", "stage", "live" ].map( env => ({ text: env, value: env }) ),
+            filterMultiple: false
         },
         {
             title: "Action",

@@ -16,7 +16,8 @@ export async function GET( request: NextRequest ) {
           pageSize: searchParams.get( "pageSize" ),
           current: searchParams.get( "current" ),
           sortField: searchParams.get( "sortField" ),
-          sortOrder: searchParams.get( "sortOrder" )
+          sortOrder: searchParams.get( "sortOrder" ),
+          filter: searchParams.get( "filter" )
         } ) );
 
   const dataSource = await projectModel.findAll( params );

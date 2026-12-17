@@ -14,6 +14,14 @@ interface TablePagination {
     total?: number | undefined;
 }
 
+// antd gives { env: [ "live" ] }, the API takes { env: "live" }
+function normalizeFilters( filters: Record<string, unknown[] | null> ): string | null {
+    const active = Object.entries( filters ).filter( ( [ , values ] ) => values?.length );
+    return active.length
+        ? JSON.stringify( Object.fromEntries( active.map( ( [ key, values ] ) => [ key, values![ 0 ] ] ) ) )
+        : null;
+}
+
 function normalizeOrder( txt: string | null = null ): string | null {
     if ( !txt ) {
         return null;
@@ -44,7 +52,7 @@ const UiTable = <RecordType extends AnyObject = AnyObject>(
     } );
 
     const onTableChange: TableProps<RecordType>["onChange"] = (
-        { current = 1, pageSize = 10 }, _filters, sorter
+        { current = 1, pageSize = 10 }, filters, sorter
     ) => {
         setPagination( {
             current,
@@ -56,7 +64,13 @@ const UiTable = <RecordType extends AnyObject = AnyObject>(
               sortField = Array.isArray( sorter ) ? sorter[ 0 ]?.field : sorter?.field;
 
         const qs = new URLSearchParams(
-            Object.entries( { current, pageSize, sortOrder: normalizeOrder( sortOrder ?? null ), sortField: sortField ?? null } )
+            Object.entries( {
+                current,
+                pageSize,
+                sortOrder: normalizeOrder( sortOrder ?? null ),
+                sortField: sortField ?? null,
+                filter: normalizeFilters( filters )
+            } )
                 .filter( ( entry ): entry is [ string, string | number ] => entry[ 1 ] !== null )
                 .map( ( [ k, v ] ) => [ k, String( v ) ] )
         );
