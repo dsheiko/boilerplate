@@ -5,6 +5,7 @@ export default class ProjectModel extends AbstractModel {
   constructor( connector ) {
     super( connector );
     this.table = "project";
+    this.columns = [ "id", "name", "env", "createdAt" ];
   }
 
   async add({ name, env }) {

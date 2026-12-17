@@ -19,7 +19,7 @@ const UiTable = forwardRef(({ columns, api, baseUrl, prefetchedData,
     footer = null,
     actionsBaseUrl = null,
     // use when table needs to be filtered regardless of user choice
-    defaultTableParams = {} // e.g. { filters: { "DATE(createdAt)": dayjs( new Date() ).format( "YYYY-MM-DD" ) } }
+    defaultTableParams = {} // e.g. { filters: { env: "live" } }, keys must be listed in `columns` of the backend model
 }, ref ) => {
 
     const {

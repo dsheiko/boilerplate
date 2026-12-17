@@ -5,7 +5,11 @@ const isEmpty = obj => Object.keys( obj ).length === 0,
         current: 1,
         sortField: "id",
         sortOrder: "DESC"
-      };
+      },
+
+      // Values come from the query string
+      toPositiveInt = ( value, fallback ) =>
+        Number.isSafeInteger( Number( value ) ) && Number( value ) > 0 ? Number( value ) : fallback;
 
 
 
@@ -13,6 +17,8 @@ export default class AbstractModel {
 
   constructor( connector ) {
     this.query = connector.query;
+    // Columns allowed in ORDER BY and WHERE. Identifiers can't be bound as parameters
+    this.columns = [];
   }
 
   async remove( id ){
@@ -26,16 +32,18 @@ export default class AbstractModel {
 
   async findAll( rawParams ){
     const params = { ...DEFAULT_SEARCH_PARAMS, ...rawParams },
-          orderLimit = AbstractModel.buildOrderLimitQuery( params ),
-          filters = rawParams.filter ? JSON.parse( rawParams.filter ) : {};
+          orderLimit = this.buildOrderLimitQuery( params ),
+          filters = rawParams.filter ? JSON.parse( rawParams.filter ) : {},
+          // As strings, because MySQL casts the column when it's compared to a number (name = 0 matches "foo")
+          filterValues = Object.values( filters ).map( String );
 
     const [ fetch ] = typeof( filters ) !== "object" || isEmpty( filters )
             ? await this.query( `SELECT COUNT(*) as total FROM \`${ this.table }\`` )
-            : await this.query( `SELECT COUNT(*) as total FROM \`${ this.table }\` WHERE ${ AbstractModel.filtersToSql( filters ) }` ),
+            : await this.query( `SELECT COUNT(*) as total FROM \`${ this.table }\` WHERE ${ this.filtersToSql( filters ) }`, filterValues ),
 
           rows = typeof( filters ) !== "object" || isEmpty( filters )
             ? await this.query( `SELECT * FROM \`${ this.table }\` ${ orderLimit }` )
-            : await this.query( `SELECT * FROM \`${ this.table }\` WHERE ${ AbstractModel.filtersToSql( filters ) } ${ orderLimit }` );
+            : await this.query( `SELECT * FROM \`${ this.table }\` WHERE ${ this.filtersToSql( filters ) } ${ orderLimit }`, filterValues );
 
     return {
       total: fetch.total,
@@ -43,18 +51,25 @@ export default class AbstractModel {
     };
   }
 
-  static buildOrderLimitQuery( params ) {
+  buildOrderLimitQuery( params ) {
     const chunks = [];
-    if ( params.sortField ) {
-      chunks.push( ` ORDER by \`${ params.sortField }\` ${ params.sortOrder === "DESC" ? "DESC" : "ASC" }` );
-    }
-    chunks.push( ` LIMIT ${ ( params.current - 1 ) * params.pageSize }, ${ params.pageSize }` );
+    chunks.push( this.columns.includes( params.sortField )
+        ? ` ORDER by \`${ params.sortField }\` ${ params.sortOrder === "DESC" ? "DESC" : "ASC" }`
+        : ` ORDER by \`id\` DESC` );
+    const current = toPositiveInt( params.current, DEFAULT_SEARCH_PARAMS.current ),
+          pageSize = toPositiveInt( params.pageSize, DEFAULT_SEARCH_PARAMS.pageSize ),
+          // Above the safe range numbers are printed as 1e+21, which is not valid in LIMIT
+          offset = Math.min( ( current - 1 ) * pageSize, Number.MAX_SAFE_INTEGER );
+    chunks.push( ` LIMIT ${ offset }, ${ pageSize }` );
     return chunks.join( " " );
   }
 
-  static filtersToSql( filters ) {  
+  filtersToSql( filters ) {  
     return Object.keys( filters ).reduce(( carry, key ) => {
-      carry.push( `${  key } = "${ filters[ key ] }"` );
+      if ( !this.columns.includes( key ) ) {
+        throw new Error( `Unknown filter column: ${ key }` );
+      }
+      carry.push( `\`${ key }\` = ?` );
       return carry;
     }, [] ).join( " AND " );
   }
