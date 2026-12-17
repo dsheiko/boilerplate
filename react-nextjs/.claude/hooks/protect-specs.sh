@@ -3,11 +3,14 @@ cd "$CLAUDE_PROJECT_DIR" || exit 0
 input=$( cat )
 file=$( jq -r '.tool_input.file_path // ""' <<< "$input" )
 file=${file#"$CLAUDE_PROJECT_DIR"/}
-[[ $file == e2e/*.spec.js ]] && git cat-file -e "HEAD:./$file" 2>/dev/null || exit 0
+before=$( git show "HEAD:./$file" 2>/dev/null ) && [[ $file == e2e/*.spec.js ]] || exit 0
 
-# adding a test is fine, as long as the old lines stay and nothing gets skipped
-jq -e '.tool_input | .old_string as $old | $old and ( .new_string
-  | contains( $old ) and ( test( "\\.(skip|fixme|only)\\b" ) | not ) )' <<< "$input" > /dev/null && exit 0
+# the spec as it will look after the edit
+after=$( jq -Rsr --argjson in "$input" '$in.tool_input as $edit
+  | $edit.content // ( split( $edit.old_string ) | join( $edit.new_string ) )' < "$file" )
+
+# fine, as long as no committed line goes away and nothing gets skipped
+diff <( echo "$before" ) <( echo "$after" ) | grep -qE '^<|^>.*\.(skip|fixme|only)\b' || exit 0
 
 jq -n --arg f "$file" '{ hookSpecificOutput: {
   hookEventName: "PreToolUse",

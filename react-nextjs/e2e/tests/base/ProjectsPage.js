@@ -9,38 +9,27 @@ export default class ProjectsPage extends AbstractPage {
         this.dialogLoc = page.getByRole( "dialog" );
         this.nameInputLoc = this.dialogLoc.getByLabel( "User name" );
         this.submitBtnLoc = this.dialogLoc.getByRole( "button", { name: "Submit" } );
-        this.envFilterBtnLoc = page.getByRole( "columnheader", { name: "Environment" } )
-            .getByRole( "button", { name: "filter" } );
-        this.filterResetBtnLoc = page.getByRole( "button", { name: "Reset" } );
-        this.filterOkBtnLoc = page.getByRole( "button", { name: "OK" } );
+        this.envFilterBtnLoc = page.getByRole( "columnheader", { name: "Environment" } ).getByRole( "button" );
+        this.filterDropdownLoc = page.locator( ".ant-table-filter-dropdown" );
+        this.filterOptionLoc = this.filterDropdownLoc.getByRole( "menuitem" );
+        this.filterResetBtnLoc = this.filterDropdownLoc.getByRole( "button", { name: "Reset" } );
+        this.filterOkBtnLoc = this.filterDropdownLoc.getByRole( "button", { name: "OK" } );
+        // second column of the body rows, the header row has no cells
+        this.envCellLoc = page.locator( ".ant-table-tbody tr.ant-table-row td:nth-child(2)" );
+        this.nextPageBtnLoc = page.getByRole( "listitem", { name: "Next Page" } );
     }
 
     rowLoc( name ) {
         return this.page.getByRole( "row" ).filter( { hasText: name } );
     }
 
-    // Project rows with any environment but the given one
-    otherEnvRowsLoc( env ) {
-        return this.page.getByRole( "row" )
-            .filter( { has: this.page.getByRole( "link", { name: "Edit" } ) } )
-            .filter( { hasNot: this.page.getByRole( "cell", { name: env, exact: true } ) } );
-    }
-
-    filterOptionLoc( env ) {
-        return this.page.getByRole( "menuitem", { name: env, exact: true } );
-    }
-
-    pageBtnLoc( number ) {
-        return this.page.getByRole( "listitem", { name: String( number ), exact: true } );
-    }
-
     async filterByEnv( env ) {
         await this.envFilterBtnLoc.click();
-        await this.filterOptionLoc( env ).click();
+        await this.filterOptionLoc.filter( { hasText: env } ).click();
         await this.filterOkBtnLoc.click();
     }
 
-    async resetEnvFilter() {
+    async resetFilter() {
         await this.envFilterBtnLoc.click();
         await this.filterResetBtnLoc.click();
         await this.filterOkBtnLoc.click();
