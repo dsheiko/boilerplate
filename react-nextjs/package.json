@@ -9,7 +9,8 @@
     "lint": "eslint ./src",
     "lint:fix": "eslint ./src --fix",
     "migrate:up": "db-migrate up",
-    "migrate:down": "db-migrate down"
+    "migrate:down": "db-migrate down",
+    "test": "jest"
   },
   "dependencies": {
     "@ant-design/cssinjs": "^1.23.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.28.5",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.17.19",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -36,6 +38,7 @@
     "eslint-config-next": "16.2.9",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
+    "jest": "^30.5.2",
     "sass": "^1.85.0",
     "typescript": "^5"
   }
