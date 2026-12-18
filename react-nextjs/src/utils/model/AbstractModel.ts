@@ -62,6 +62,8 @@ export default class AbstractModel {
 
     chunks.push( params.sortField && this.columns.includes( params.sortField )
         ? ` ORDER by \`${ params.sortField }\` ${ params.sortOrder === "DESC" ? "DESC" : "ASC" }`
+          // id breaks ties, otherwise rows with the same value can move between pages
+          + ( params.sortField === "id" ? "" : ", `id` DESC" )
         : ` ORDER by \`id\` DESC` );
 
     if ( params.current !== undefined && params.pageSize !== undefined ) {
