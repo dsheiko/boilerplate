@@ -55,6 +55,8 @@ export default class AbstractModel {
     const chunks = [];
     chunks.push( this.columns.includes( params.sortField )
         ? ` ORDER by \`${ params.sortField }\` ${ params.sortOrder === "DESC" ? "DESC" : "ASC" }`
+          // id breaks ties, otherwise rows with the same value can move between pages
+          + ( params.sortField === "id" ? "" : ", `id` DESC" )
         : ` ORDER by \`id\` DESC` );
     const current = toPositiveInt( params.current, DEFAULT_SEARCH_PARAMS.current ),
           pageSize = toPositiveInt( params.pageSize, DEFAULT_SEARCH_PARAMS.pageSize ),

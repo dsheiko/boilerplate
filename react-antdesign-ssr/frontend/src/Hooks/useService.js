@@ -59,6 +59,15 @@ export default function useService({ api, prefetchedData, defaultTableParams }) 
             const data = await api.getList( flatten( structuredClone( params ) ) );
             setData( data?.rows );
             if ( isTableData( data ) ) {
+              const lastPage = Math.max( 1, Math.ceil( data.total / params.pagination.pageSize ) );
+              // the last row of the last page is gone, the new current page triggers another fetch
+              if ( params.pagination.current > lastPage ) {
+                setTableParams({
+                  ...params,
+                  pagination: { ...params.pagination, current: lastPage, total: data.total }
+                });
+                return;
+              }
               setTableParams({
                 ...params,
                 pagination: {
