@@ -28,8 +28,18 @@ const { data, isLoading, error } = useQuery<TableData>( {
 } );
 
 watch( () => data.value?.total, ( total ) => {
-  if ( total !== undefined ) {
-    pagination.value.total = total;
+  if ( total === undefined ) {
+    return;
+  }
+  pagination.value.total = total;
+
+  // the last row of the last page is gone, go to the page that is the last one now
+  const lastPage = Math.max( 1, Math.ceil( total / pagination.value.pageSize ) );
+  if ( pagination.value.current > lastPage ) {
+    const qs = new URLSearchParams( getQuery.value );
+    qs.set( "current", String( lastPage ) );
+    pagination.value.current = lastPage;
+    getQuery.value = `?${ qs.toString() }`;
   }
 } );
 
